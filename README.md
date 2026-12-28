@@ -13,7 +13,9 @@ Personal health tracker: quick entry on the phone, analysis on the PC, 100% loca
 ```bash
 cd desktop
 uv sync
-uv run python -m health_core import ~/Downloads/minha-saude-*.json   # import phone exports
+uv run streamlit run app/main.py  # app at http://localhost:8501 (import page)
+uv run python -m health_core import ~/Downloads/minha-saude-*.json   # or import from the terminal
+uv run playwright install chromium   # once, for the browser test
 uv run pytest                     # tests + coverage
 ./scripts/generate_models.sh      # after any change to contract/sync-file.schema.json
 ```
