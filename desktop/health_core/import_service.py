@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import sqlite3
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import UTC, datetime
 
 from health_core.contract import ContractError, ContractIssue, parse_sync_bytes
 from health_core.importer import ImportReport, merge_sync_file
@@ -89,3 +89,14 @@ def import_history(connection: sqlite3.Connection, limit: int = 20) -> list[Impo
         (limit,),
     ).fetchall()
     return [ImportLogEntry(*row) for row in rows]
+
+
+IMPORT_REMINDER_DAYS = 7  # same cadence as the phone's export reminder
+
+
+def import_age_days(last_import_at: str | None, now: datetime | None = None) -> int | None:
+    """Whole days since the last import, or None when nothing was ever imported."""
+    if last_import_at is None:
+        return None
+    current = now or datetime.now(UTC)
+    return max(0, (current - datetime.fromisoformat(last_import_at)).days)

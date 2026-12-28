@@ -14,6 +14,10 @@ from health_core.import_service import Upload, UploadResult, import_uploads
 from health_core.importer import ImportReport
 
 APP = str(Path(__file__).resolve().parents[1] / "app" / "main.py")
+# The import page is no longer the start page, so it is rendered on its own.
+IMPORT_SCRIPT = (
+    f"import sys\nsys.path.insert(0, {str(Path(APP).parent)!r})\nimport import_page\nimport_page.render()\n"
+)
 
 
 @pytest.fixture
@@ -24,7 +28,7 @@ def db_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 
 def run_app(**session_state) -> AppTest:
-    app = AppTest.from_file(APP, default_timeout=30)
+    app = AppTest.from_string(IMPORT_SCRIPT, default_timeout=30)
     for key, value in session_state.items():
         app.session_state[key] = value
     return app.run()
@@ -124,7 +128,7 @@ def test_format_decimal_uses_comma_and_drops_trailing_zeros():
     assert [format_decimal(100, 0), format_decimal(140.0, 0), format_decimal(99.6, 0)] == ["100", "140", "100"]
 
 
-def test_navigation_lists_both_pages(db_path):
-    app = run_app()
+def test_dashboard_is_the_start_page(db_path):
+    app = AppTest.from_file(APP, default_timeout=30).run()
     assert not app.exception
-    assert app.title[0].value == "Importar dados"
+    assert app.title[0].value == "Painel"
