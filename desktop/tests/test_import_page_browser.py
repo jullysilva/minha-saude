@@ -6,6 +6,7 @@ Runs Streamlit on a free port with a temporary database, so it never touches
 
 import json
 import os
+import re
 import socket
 import subprocess
 import sys
@@ -145,4 +146,39 @@ def test_glucose_page_shows_tiles_charts_and_table(server: str, page: Page, tmp_
     expect(page.get_by_test_id("stVegaLiteChart")).to_have_count(3, timeout=15_000)
     expect(_metric(page, "Leituras na faixa")).to_have_text("50%")
     page.get_by_text("Ver leituras em tabela").click()
+    expect(page.get_by_test_id("stDataFrame")).to_be_visible()
+
+
+def test_weight_page_shows_tiles_chart_and_table(server: str, page: Page, tmp_path: Path):
+    from datetime import datetime, timedelta, timezone
+
+    today = datetime.now(timezone(timedelta(hours=-3))).replace(hour=7, minute=0, second=0, microsecond=0)
+    weighings = [(2, 72.6), (1, 72.2)]
+    payload = {
+        "schemaVersion": 1, "exportedAt": today.isoformat(), "deviceId": "66666666-6666-4666-8666-666666666666",
+        "measurements": [
+            {"id": f"77777777-7777-4777-8777-{i:012d}", "type": "weight", "value": kg,
+             "startAt": (today - timedelta(days=d)).isoformat(), "source": "manual",
+             "updatedAt": (today - timedelta(days=d)).isoformat()}
+            for i, (d, kg) in enumerate(weighings)
+        ],
+    }
+    export = tmp_path / "peso-recente.json"
+    export.write_text(json.dumps(payload), encoding="utf-8")
+    page.goto(server)
+    expect(page.get_by_role("heading", name="Importar dados")).to_be_visible(timeout=20_000)
+    uploader = page.locator("input[type=file]")
+    expect(uploader).to_have_count(1)
+    uploader.set_input_files(str(export))
+    page.get_by_role("button", name="Importar").click()
+    expect(page.get_by_text("peso-recente.json")).to_be_visible(timeout=15_000)
+
+    page.get_by_role("link", name="Peso").click()
+    expect(page.get_by_role("heading", name="Peso", exact=True)).to_be_visible(timeout=20_000)
+    page.get_by_text("7 dias", exact=True).click()
+    # The module's server database is shared with earlier tests, so exact values are
+    # asserted in test_weight_page.py (isolated database); here: wiring and rendering.
+    expect(_metric(page, "Última pesagem")).to_have_text(re.compile(r"^\d+,\d kg$"), timeout=15_000)
+    expect(page.get_by_test_id("stVegaLiteChart")).to_have_count(1)
+    page.get_by_text("Ver pesagens em tabela").click()
     expect(page.get_by_test_id("stDataFrame")).to_be_visible()
