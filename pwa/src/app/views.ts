@@ -1,5 +1,6 @@
 import type { Route } from './router';
 import { renderEntryScreen } from './screens/entry-screen';
+import { renderExportScreen } from './screens/export-screen';
 import { services } from './services';
 
 /** Placeholder screens: each one is implemented in its own F1 step. */
@@ -31,6 +32,6 @@ export const routes: Route[] = [
     name: 'export',
     path: '/exportar',
     label: 'Exportar',
-    render: placeholder('Exportar', 'Gera o arquivo JSON para importar no PC.'),
+    render: (container) => renderExportScreen(container, services),
   },
 ];
