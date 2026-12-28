@@ -23,5 +23,11 @@ def format_local_datetime(iso_value: str | None) -> str:
     return datetime.fromisoformat(iso_value).astimezone().strftime("%d/%m/%Y %H:%M")
 
 
+def format_decimal(value: float, digits: int = 1) -> str:
+    """pt-BR decimal comma; trailing zeros dropped (72.0 -> "72", 72.4 -> "72,4")."""
+    text = f"{value:.{digits}f}".rstrip("0").rstrip(".")
+    return text.replace(".", ",")
+
+
 def plural(count: int, singular: str, plural_form: str) -> str:
     return f"{count} {singular if count == 1 else plural_form}"

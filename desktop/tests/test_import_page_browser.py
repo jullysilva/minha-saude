@@ -93,3 +93,22 @@ def test_uploading_imports_once_and_reimport_changes_nothing(server: str, page: 
     import_button.click()
     expect(page.get_by_text("0 novos, 0 atualizados, 4 sem mudança")).to_be_visible(timeout=15_000)
     expect(_metric(page, "Registros ativos")).to_have_text("3")
+
+
+def test_settings_page_saves_and_creates_a_backup(server: str, page: Page):
+    page.goto(f"{server}/configuracoes")
+    expect(page.get_by_role("heading", name="Configurações", exact=True)).to_be_visible(timeout=20_000)
+
+    page.get_by_role("spinbutton", name="Altura (cm)").fill("165")
+    page.get_by_role("spinbutton", name="Jejum: máximo").fill("110")
+    page.get_by_role("button", name="Salvar configurações").click()
+    expect(page.get_by_text("Configurações salvas.")).to_be_visible(timeout=15_000)
+    expect(page.get_by_role("spinbutton", name="Altura (cm)")).to_have_value("165")
+
+    page.get_by_role("spinbutton", name="Jejum: mínimo").fill("150")
+    page.get_by_role("button", name="Salvar configurações").click()
+    expect(page.get_by_text("O mínimo de jejum precisa ser menor que o máximo.")).to_be_visible(timeout=15_000)
+
+    page.get_by_role("button", name="Fazer backup agora").click()
+    expect(page.get_by_text("Backup criado: minha-saude-")).to_be_visible(timeout=15_000)
+    expect(page.get_by_text("(1 no total)")).to_be_visible()
