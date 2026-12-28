@@ -72,7 +72,7 @@ def test_uploading_imports_once_and_reimport_changes_nothing(server: str, page: 
     bad = tmp_path / "quebrado.json"
     bad.write_text("{ not json", encoding="utf-8")
 
-    page.goto(server)
+    page.goto(f"{server}/importar")
     expect(page.get_by_role("heading", name="Importar dados")).to_be_visible(timeout=20_000)
     import_button = page.get_by_role("button", name="Importar")
     expect(import_button).to_be_disabled()
@@ -132,7 +132,7 @@ def test_glucose_page_shows_tiles_charts_and_table(server: str, page: Page, tmp_
     }
     export = tmp_path / "glicemia-recente.json"
     export.write_text(json.dumps(payload), encoding="utf-8")
-    page.goto(server)
+    page.goto(f"{server}/importar")
     expect(page.get_by_role("heading", name="Importar dados")).to_be_visible(timeout=20_000)
     uploader = page.locator("input[type=file]")
     expect(uploader).to_have_count(1)
@@ -165,7 +165,7 @@ def test_weight_page_shows_tiles_chart_and_table(server: str, page: Page, tmp_pa
     }
     export = tmp_path / "peso-recente.json"
     export.write_text(json.dumps(payload), encoding="utf-8")
-    page.goto(server)
+    page.goto(f"{server}/importar")
     expect(page.get_by_role("heading", name="Importar dados")).to_be_visible(timeout=20_000)
     uploader = page.locator("input[type=file]")
     expect(uploader).to_have_count(1)
@@ -182,3 +182,15 @@ def test_weight_page_shows_tiles_chart_and_table(server: str, page: Page, tmp_pa
     expect(page.get_by_test_id("stVegaLiteChart")).to_have_count(1)
     page.get_by_text("Ver pesagens em tabela").click()
     expect(page.get_by_test_id("stDataFrame")).to_be_visible()
+
+
+def test_dashboard_is_the_start_page_and_links_to_details(server: str, page: Page):
+    page.goto(server)
+    expect(page.get_by_role("heading", name="Painel", exact=True)).to_be_visible(timeout=20_000)
+    # Earlier tests in this module imported data, so the cards show numbers.
+    expect(_metric(page, "Leituras na faixa")).to_be_visible(timeout=15_000)
+    page.get_by_role("link", name="Ver glicemia").click()
+    expect(page.get_by_role("heading", name="Glicemia", exact=True)).to_be_visible(timeout=15_000)
+    page.get_by_role("link", name="Painel").click()
+    page.get_by_role("link", name="Ver peso").click()
+    expect(page.get_by_role("heading", name="Peso", exact=True)).to_be_visible(timeout=15_000)
