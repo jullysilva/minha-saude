@@ -44,6 +44,12 @@ MIGRATIONS: list[str] = [
         unchanged     INTEGER NOT NULL
     );
     """,
+    """
+    CREATE TABLE settings (
+        key    TEXT PRIMARY KEY,
+        value  TEXT NOT NULL
+    );
+    """,
 ]
 
 SCHEMA_VERSION = len(MIGRATIONS)
