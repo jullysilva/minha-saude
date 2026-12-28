@@ -1,4 +1,7 @@
-import './style.css';
+import './styles/base.css';
+import './styles/forms.css';
+import './styles/history.css';
+import './styles/export.css';
 import { startRouter } from './app/router';
 import { routes } from './app/views';
 
