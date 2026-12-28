@@ -112,3 +112,37 @@ def test_settings_page_saves_and_creates_a_backup(server: str, page: Page):
     page.get_by_role("button", name="Fazer backup agora").click()
     expect(page.get_by_text("Backup criado: minha-saude-")).to_be_visible(timeout=15_000)
     expect(page.get_by_text("(1 no total)")).to_be_visible()
+
+
+def test_glucose_page_shows_tiles_charts_and_table(server: str, page: Page, tmp_path: Path):
+    from datetime import datetime, timedelta, timezone
+
+    brt = timezone(timedelta(hours=-3))
+    base = datetime.now(brt).replace(hour=7, minute=0, second=0, microsecond=0) - timedelta(days=1)
+    readings = [(88, "fasting", 0), (152, "post_meal", 6)]
+    payload = {
+        "schemaVersion": 1, "exportedAt": base.isoformat(), "deviceId": "22222222-2222-4222-8222-222222222222",
+        "measurements": [
+            {"id": f"33333333-3333-4333-8333-{i:012d}", "type": "glucose", "value": value,
+             "startAt": (base + timedelta(hours=h)).isoformat(), "source": "manual", "context": context,
+             "updatedAt": (base + timedelta(hours=h)).isoformat()}
+            for i, (value, context, h) in enumerate(readings)
+        ],
+    }
+    export = tmp_path / "glicemia-recente.json"
+    export.write_text(json.dumps(payload), encoding="utf-8")
+    page.goto(server)
+    expect(page.get_by_role("heading", name="Importar dados")).to_be_visible(timeout=20_000)
+    uploader = page.locator("input[type=file]")
+    expect(uploader).to_have_count(1)
+    uploader.set_input_files(str(export))
+    page.get_by_role("button", name="Importar").click()
+    expect(page.get_by_text("glicemia-recente.json")).to_be_visible(timeout=15_000)
+
+    page.get_by_role("link", name="Glicemia").click()
+    expect(page.get_by_role("heading", name="Glicemia", exact=True)).to_be_visible(timeout=20_000)
+    page.get_by_text("7 dias", exact=True).click()
+    expect(page.get_by_test_id("stVegaLiteChart")).to_have_count(3, timeout=15_000)
+    expect(_metric(page, "Leituras na faixa")).to_have_text("50%")
+    page.get_by_text("Ver leituras em tabela").click()
+    expect(page.get_by_test_id("stDataFrame")).to_be_visible()

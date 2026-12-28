@@ -120,6 +120,8 @@ def test_format_decimal_uses_comma_and_drops_trailing_zeros():
     from formatting import format_decimal
 
     assert [format_decimal(72.4), format_decimal(72.0), format_decimal(98.25, 2)] == ["72,4", "72", "98,25"]
+    # Regression: with zero digits the integer part kept its zeros stripped (100 -> "1").
+    assert [format_decimal(100, 0), format_decimal(140.0, 0), format_decimal(99.6, 0)] == ["100", "140", "100"]
 
 
 def test_navigation_lists_both_pages(db_path):
