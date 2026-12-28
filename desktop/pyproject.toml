@@ -6,6 +6,7 @@ requires-python = ">=3.12"
 dependencies = [
     "pydantic>=2.9",
     "jsonschema[format-nongpl]>=4.23",
+    "streamlit>=1.40",
 ]
 
 [dependency-groups]
@@ -13,6 +14,7 @@ dev = [
     "pytest>=8.3",
     "pytest-cov>=6.0",
     "datamodel-code-generator>=0.26",
+    "pytest-playwright>=0.10.0",
 ]
 
 [build-system]
@@ -24,4 +26,4 @@ packages = ["health_core"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "--cov=health_core --cov-report=term-missing"
+addopts = "--cov=health_core --cov=app --cov-report=term-missing"

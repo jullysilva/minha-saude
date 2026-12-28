@@ -1,0 +1,16 @@
+# Local-only app: no telemetry, no external access.
+[browser]
+gatherUsageStats = false
+
+[server]
+address = "localhost"
+headless = true
+maxUploadSize = 20
+
+[theme]
+base = "light"
+primaryColor = "#1f6feb"
+
+[client]
+# Hides the "Deploy" button: this app never leaves the PC.
+toolbarMode = "minimal"

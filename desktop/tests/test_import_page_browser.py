@@ -1,0 +1,95 @@
+"""Browser test of the import page: real Streamlit server, real file upload.
+
+Runs Streamlit on a free port with a temporary database, so it never touches
+~/.minha-saude. Requires `uv run playwright install chromium` once.
+"""
+
+import json
+import os
+import socket
+import subprocess
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+import pytest
+from playwright.sync_api import Page, expect
+
+from health_core.database import DB_PATH_ENV
+
+DESKTOP_DIR = Path(__file__).resolve().parents[1]
+
+
+def _free_port() -> int:
+    with socket.socket() as sock:
+        sock.bind(("localhost", 0))
+        return sock.getsockname()[1]
+
+
+def _wait_until_up(url: str, process: subprocess.Popen, timeout: float = 30) -> None:
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if process.poll() is not None:
+            raise RuntimeError("Streamlit exited early")
+        try:
+            with urllib.request.urlopen(f"{url}/_stcore/health", timeout=1):
+                return
+        except OSError:
+            time.sleep(0.3)
+    raise TimeoutError("Streamlit did not start")
+
+
+@pytest.fixture(scope="module")
+def server(tmp_path_factory):
+    port = _free_port()
+    db_path = tmp_path_factory.mktemp("browser") / "browser.sqlite3"
+    env = {**os.environ, DB_PATH_ENV: str(db_path)}
+    process = subprocess.Popen(
+        [sys.executable, "-m", "streamlit", "run", "app/main.py", "--server.port", str(port)],
+        cwd=DESKTOP_DIR,
+        env=env,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    url = f"http://localhost:{port}"
+    try:
+        _wait_until_up(url, process)
+        yield url
+    finally:
+        process.terminate()
+        process.wait(timeout=10)
+
+
+def _metric(page: Page, label: str):
+    return page.get_by_test_id("stMetric").filter(has_text=label).get_by_test_id("stMetricValue")
+
+
+def test_uploading_imports_once_and_reimport_changes_nothing(server: str, page: Page, tmp_path: Path, example_payload):
+    export = tmp_path / "minha-saude-20261228-0900.json"
+    export.write_text(json.dumps(example_payload), encoding="utf-8")
+    bad = tmp_path / "quebrado.json"
+    bad.write_text("{ not json", encoding="utf-8")
+
+    page.goto(server)
+    expect(page.get_by_role("heading", name="Importar dados")).to_be_visible(timeout=20_000)
+    import_button = page.get_by_role("button", name="Importar")
+    expect(import_button).to_be_disabled()
+
+    page.locator("input[type=file]").set_input_files([str(export), str(bad)])
+    expect(import_button).to_be_enabled()
+    import_button.click()
+
+    expect(page.get_by_text("4 novos, 0 atualizados, 0 sem mudança")).to_be_visible(timeout=15_000)
+    expect(page.get_by_text("quebrado.json foi rejeitado")).to_be_visible()
+    expect(_metric(page, "Registros ativos")).to_have_text("3")
+    # The uploader was reset, so a rerun cannot import the same selection twice.
+    expect(import_button).to_be_disabled()
+
+    # During a rerun Streamlit keeps the old uploader on screen until the new one is drawn.
+    uploader = page.locator("input[type=file]")
+    expect(uploader).to_have_count(1)
+    uploader.set_input_files(str(export))
+    import_button.click()
+    expect(page.get_by_text("0 novos, 0 atualizados, 4 sem mudança")).to_be_visible(timeout=15_000)
+    expect(_metric(page, "Registros ativos")).to_have_text("3")
