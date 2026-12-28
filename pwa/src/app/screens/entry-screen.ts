@@ -1,4 +1,5 @@
 import type { GlucoseContext } from '../../contract/types';
+import { chipRadio, ui } from '../../ui/classes';
 import type { HealthDatabase } from '../../db/database';
 import { EntryValidationError, type MeasurementsRepository } from '../../db/measurements-repository';
 import {
@@ -25,50 +26,47 @@ export interface EntryScreenDeps {
   now: () => Date;
 }
 
-const radio = (name: string, value: string, label: string) =>
-  `<label class="chip"><input type="radio" name="${name}" value="${value}" /><span>${label}</span></label>`;
-
 // Static markup only: every interpolated string is a constant label, never user data.
 const TEMPLATE = `
-  <h1>Registrar</h1>
-  <p class="banner" data-export-banner hidden>
+  <h1 class="${ui.title}">Registrar</h1>
+  <p class="${ui.banner}" data-export-banner hidden>
     <span data-export-banner-text></span> <a href="#/exportar">Exportar agora</a>
   </p>
-  <form class="entry-form" novalidate>
-    <fieldset class="segmented">
+  <form class="${ui.form}" novalidate>
+    <fieldset class="${ui.fieldset} ${ui.chipRow}">
       <legend class="sr-only">Tipo de medida</legend>
-      ${(Object.keys(ENTRY_TYPE_LABELS) as EntryType[]).map((t) => radio('type', t, ENTRY_TYPE_LABELS[t])).join('')}
+      ${(Object.keys(ENTRY_TYPE_LABELS) as EntryType[]).map((t) => chipRadio('type', t, ENTRY_TYPE_LABELS[t], true)).join('')}
     </fieldset>
 
-    <div class="field">
-      <label for="entry-value">Valor</label>
-      <div class="value-input">
+    <div>
+      <label for="entry-value" class="${ui.fieldLabel}">Valor</label>
+      <div class="${ui.valueWrapper}">
         <input id="entry-value" name="value" type="text" inputmode="decimal" autocomplete="off"
-               enterkeyhint="done" aria-describedby="entry-unit" required />
-        <span id="entry-unit" class="unit"></span>
+               enterkeyhint="done" aria-describedby="entry-unit" required class="${ui.input} ${ui.valueInput}" />
+        <span id="entry-unit" class="${ui.valueUnit}"></span>
       </div>
     </div>
 
-    <fieldset class="field chips" data-context-field>
-      <legend>Contexto</legend>
+    <fieldset class="${ui.fieldset} ${ui.chipRow}" data-context-field>
+      <legend class="${ui.fieldLabel}">Contexto</legend>
       ${(Object.keys(GLUCOSE_CONTEXT_LABELS) as GlucoseContext[])
-        .map((c) => radio('context', c, GLUCOSE_CONTEXT_LABELS[c]))
+        .map((c) => chipRadio('context', c, GLUCOSE_CONTEXT_LABELS[c]))
         .join('')}
     </fieldset>
 
-    <div class="field">
-      <label for="entry-taken-at">Quando</label>
-      <input id="entry-taken-at" name="takenAt" type="datetime-local" required />
+    <div>
+      <label for="entry-taken-at" class="${ui.fieldLabel}">Quando</label>
+      <input id="entry-taken-at" name="takenAt" type="datetime-local" required class="${ui.input}" />
     </div>
 
-    <details class="field">
-      <summary>Observação</summary>
-      <textarea id="entry-note" name="note" rows="2" maxlength="500" aria-label="Observação"></textarea>
+    <details class="${ui.disclosure}">
+      <summary class="${ui.disclosureSummary}">Observação</summary>
+      <textarea id="entry-note" name="note" rows="2" maxlength="500" aria-label="Observação" class="${ui.input}"></textarea>
     </details>
 
-    <div class="errors" role="alert" data-errors></div>
-    <button type="submit" class="primary">Salvar</button>
-    <p class="status" role="status" data-status></p>
+    <div class="${ui.errors}" role="alert" data-errors></div>
+    <button type="submit" class="${ui.buttonPrimary}">Salvar</button>
+    <p class="${ui.status}" role="status" data-status></p>
   </form>
 `;
 

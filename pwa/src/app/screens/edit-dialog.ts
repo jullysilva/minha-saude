@@ -1,4 +1,5 @@
 import type { GlucoseContext, Measurement } from '../../contract/types';
+import { chipRadio, ui } from '../../ui/classes';
 import { EntryValidationError, type MeasurementsRepository } from '../../db/measurements-repository';
 import { fromDateTimeLocalValue, parseDecimal, toDateTimeLocalValue, validateTakenAt } from '../../domain/entry-input';
 import { validateEntry } from '../../domain/validation';
@@ -13,39 +14,36 @@ export type EditOutcome = 'saved' | 'deleted' | 'cancelled';
 
 // Static markup only; user data is set through value/textContent below.
 const contextOptions = (Object.keys(GLUCOSE_CONTEXT_LABELS) as GlucoseContext[])
-  .map(
-    (c) =>
-      `<label class="chip"><input type="radio" name="edit-context" value="${c}" /><span>${GLUCOSE_CONTEXT_LABELS[c]}</span></label>`,
-  )
+  .map((c) => chipRadio('edit-context', c, GLUCOSE_CONTEXT_LABELS[c]))
   .join('');
 
 const TEMPLATE = `
-  <form method="dialog" class="entry-form" novalidate>
-    <h2 data-title></h2>
-    <div class="field">
-      <label for="edit-value">Valor</label>
-      <div class="value-input">
-        <input id="edit-value" type="text" inputmode="decimal" autocomplete="off" aria-describedby="edit-unit" />
-        <span id="edit-unit" class="unit"></span>
+  <form method="dialog" class="${ui.form}" novalidate>
+    <h2 class="${ui.subtitle}" data-title></h2>
+    <div>
+      <label for="edit-value" class="${ui.fieldLabel}">Valor</label>
+      <div class="${ui.valueWrapper}">
+        <input id="edit-value" type="text" inputmode="decimal" autocomplete="off" aria-describedby="edit-unit" class="${ui.input} ${ui.valueInput}" />
+        <span id="edit-unit" class="${ui.valueUnit}"></span>
       </div>
     </div>
-    <fieldset class="field chips" data-context-field>
-      <legend>Contexto</legend>
+    <fieldset class="${ui.fieldset} ${ui.chipRow}" data-context-field>
+      <legend class="${ui.fieldLabel}">Contexto</legend>
       ${contextOptions}
     </fieldset>
-    <div class="field">
-      <label for="edit-taken-at">Quando</label>
-      <input id="edit-taken-at" type="datetime-local" />
+    <div>
+      <label for="edit-taken-at" class="${ui.fieldLabel}">Quando</label>
+      <input id="edit-taken-at" type="datetime-local" class="${ui.input}" />
     </div>
-    <div class="field">
-      <label for="edit-note">Observação</label>
-      <textarea id="edit-note" rows="2" maxlength="500"></textarea>
+    <div>
+      <label for="edit-note" class="${ui.fieldLabel}">Observação</label>
+      <textarea id="edit-note" rows="2" maxlength="500" class="${ui.input}"></textarea>
     </div>
-    <div class="errors" role="alert" data-errors></div>
-    <div class="dialog-actions">
-      <button type="button" class="danger" data-delete>Excluir</button>
-      <button type="button" class="secondary" data-cancel>Cancelar</button>
-      <button type="submit" class="primary" data-save>Salvar</button>
+    <div class="${ui.errors}" role="alert" data-errors></div>
+    <div class="flex gap-2">
+      <button type="button" class="${ui.buttonDanger}" data-delete>Excluir</button>
+      <button type="button" class="${ui.buttonSecondary}" data-cancel>Cancelar</button>
+      <button type="submit" class="${ui.buttonPrimaryInline}" data-save>Salvar</button>
     </div>
   </form>
 `;
@@ -64,7 +62,9 @@ function closeModal(dialog: HTMLDialogElement): void {
 export function openEditDialog(measurement: Measurement, deps: EditDialogDeps): Promise<EditOutcome> {
   const type = measurement.type as EntryType;
   const dialog = document.createElement('dialog');
-  dialog.className = 'edit-dialog';
+  // Preflight zeroes margins, so m-auto restores the native centring of a modal dialog.
+  dialog.className =
+    'edit-dialog m-auto w-[min(100%-32px,480px)] rounded-dialog border border-border bg-bg p-4 text-text backdrop:bg-black/45';
   dialog.setAttribute('aria-labelledby', 'edit-title');
   dialog.innerHTML = TEMPLATE;
   document.body.append(dialog);

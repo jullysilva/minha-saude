@@ -1,4 +1,5 @@
 import type { Measurement } from '../../contract/types';
+import { chipRadio, ui } from '../../ui/classes';
 import type { MeasurementsRepository } from '../../db/measurements-repository';
 import { type DayGroup, formatTime, groupByDay, notePreview } from '../history-format';
 import { ENTRY_TYPE_LABELS, ENTRY_TYPE_UNITS, type EntryType, GLUCOSE_CONTEXT_LABELS, formatValue } from '../labels';
@@ -17,23 +18,20 @@ type Filter = 'all' | EntryType;
 const FILTER_LABELS: Record<Filter, string> = { all: 'Todos', glucose: 'Glicemia', weight: 'Peso' };
 
 const filterChips = (Object.keys(FILTER_LABELS) as Filter[])
-  .map(
-    (f) =>
-      `<label class="chip"><input type="radio" name="history-filter" value="${f}" /><span>${FILTER_LABELS[f]}</span></label>`,
-  )
+  .map((f) => chipRadio('history-filter', f, FILTER_LABELS[f]))
   .join('');
 
 // Static markup only; measurement data is rendered with textContent in renderItem.
 const TEMPLATE = `
-  <h1>Histórico</h1>
-  <p class="muted">Últimos ${HISTORY_DAYS} dias. Toque em um registro para editar ou excluir.</p>
-  <fieldset class="chips filter">
+  <h1 class="${ui.title}">Histórico</h1>
+  <p class="${ui.muted}">Últimos ${HISTORY_DAYS} dias. Toque em um registro para editar ou excluir.</p>
+  <fieldset class="filter my-3 ${ui.fieldset} ${ui.chipRow}">
     <legend class="sr-only">Filtrar por tipo</legend>
     ${filterChips}
   </fieldset>
-  <p class="status" role="status" data-status></p>
+  <p class="${ui.status}" role="status" data-status></p>
   <div data-list></div>
-  <p class="muted" data-empty hidden></p>
+  <p class="${ui.muted}" data-empty hidden></p>
 `;
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text = ''): HTMLElementTagNameMap[K] {
@@ -46,7 +44,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, te
 function renderItem(measurement: Measurement, onOpen: () => void): HTMLLIElement {
   const type = measurement.type as EntryType;
   const item = document.createElement('li');
-  const button = el('button', 'history-item');
+  const button = el('button', `history-item ${ui.listButton}`);
   button.type = 'button';
   button.dataset.id = measurement.id;
 
@@ -54,12 +52,16 @@ function renderItem(measurement: Measurement, onOpen: () => void): HTMLLIElement
   const value = `${formatValue(measurement.value)} ${ENTRY_TYPE_UNITS[type]}`;
   const context = measurement.context ? GLUCOSE_CONTEXT_LABELS[measurement.context] : '';
 
-  const main = el('span', 'history-main');
-  main.append(el('span', 'history-time', time), el('span', 'history-type', ENTRY_TYPE_LABELS[type]), el('strong', 'history-value', value));
+  const main = el('span', 'history-main flex items-baseline gap-3');
+  main.append(
+    el('span', 'history-time text-muted tabular-nums', time),
+    el('span', 'history-type', ENTRY_TYPE_LABELS[type]),
+    el('strong', 'history-value ml-auto tabular-nums', value),
+  );
   button.append(main);
 
   const details = [context, notePreview(measurement.note)].filter(Boolean).join(' · ');
-  if (details) button.append(el('span', 'history-details', details));
+  if (details) button.append(el('span', 'history-details text-label text-muted', details));
 
   button.setAttribute(
     'aria-label',
@@ -72,9 +74,9 @@ function renderItem(measurement: Measurement, onOpen: () => void): HTMLLIElement
 
 function renderGroups(groups: DayGroup[], onOpen: (m: Measurement) => void): HTMLElement[] {
   return groups.map((group) => {
-    const section = el('section', 'history-day');
-    const heading = el('h2', 'history-day-label', group.label);
-    const list = el('ul', 'history-list');
+    const section = el('section', 'history-day not-first:mt-4');
+    const heading = el('h2', 'history-day-label mb-2 text-label font-semibold text-muted', group.label);
+    const list = el('ul', `history-list divide-y divide-border overflow-hidden ${ui.card}`);
     list.append(...group.items.map((m) => renderItem(m, () => onOpen(m))));
     section.append(heading, list);
     return section;
