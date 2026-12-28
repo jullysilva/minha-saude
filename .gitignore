@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+dist/
+
+# Local health data: never commit
+*.sqlite
+*.sqlite3
+*.db
+data/
+exports/

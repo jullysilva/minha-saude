@@ -1,0 +1,33 @@
+{
+  "name": "minha-saude-pwa",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
+    "test": "vitest run --coverage",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "generate:types": "node scripts/generate-types.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
+    "ajv": "^8.21.0",
+    "ajv-formats": "^3.0.1",
+    "fake-indexeddb": "^6.2.9",
+    "happy-dom": "^21.0.4",
+    "json-schema-to-typescript": "^17.0.2",
+    "typescript": "~7.1.2",
+    "vite": "^8.4.5",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "dexie": "^4.4.7"
+  }
+}

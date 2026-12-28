@@ -1,0 +1,11 @@
+{
+  "$comment": "Inclusive bounds in canonical units. Wide on purpose: rejecting a real reading (e.g. severe hypoglycemia) costs more than accepting an odd one. Shared by the PWA (entry validation) and the desktop (import validation).",
+  "glucose": { "min": 20, "max": 600, "unit": "mg/dL" },
+  "weight": { "min": 20, "max": 300, "unit": "kg" },
+  "steps": { "min": 0, "max": 100000, "unit": "count" },
+  "heart_rate": { "min": 25, "max": 250, "unit": "bpm" },
+  "sleep": { "min": 1, "max": 1440, "unit": "min" },
+  "spo2": { "min": 50, "max": 100, "unit": "%" },
+  "stress": { "min": 0, "max": 100, "unit": "score" },
+  "calories": { "min": 0, "max": 20000, "unit": "kcal" }
+}
