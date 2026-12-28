@@ -111,3 +111,20 @@ def test_run_import_stores_results_and_resets_the_uploader(db_path, example_payl
 
     assert [r.report.inserted for r in state[import_page.RESULTS_KEY]] == [0]
     assert state[import_page.UPLOADER_VERSION_KEY] == 2
+
+
+def test_format_decimal_uses_comma_and_drops_trailing_zeros():
+    import sys
+
+    sys.path.insert(0, str(Path(APP).parent))
+    from formatting import format_decimal
+
+    assert [format_decimal(72.4), format_decimal(72.0), format_decimal(98.25, 2)] == ["72,4", "72", "98,25"]
+    # Regression: with zero digits the integer part kept its zeros stripped (100 -> "1").
+    assert [format_decimal(100, 0), format_decimal(140.0, 0), format_decimal(99.6, 0)] == ["100", "140", "100"]
+
+
+def test_navigation_lists_both_pages(db_path):
+    app = run_app()
+    assert not app.exception
+    assert app.title[0].value == "Importar dados"
