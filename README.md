@@ -13,6 +13,11 @@ Personal health tracker: quick entry on the phone, analysis on the PC, 100% loca
 ```bash
 cd desktop
 uv sync
+uv run python -m health_core import ~/Downloads/minha-saude-*.json   # import phone exports
 uv run pytest                     # tests + coverage
 ./scripts/generate_models.sh      # after any change to contract/sync-file.schema.json
 ```
+
+The database lives at `~/.minha-saude/health.sqlite3` (override with `--db` or `MINHA_SAUDE_DB`).
+Importing is idempotent: the same file can be imported again safely, and a newer edit or deletion
+from the phone replaces the stored record.
