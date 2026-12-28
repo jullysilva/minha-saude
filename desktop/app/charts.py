@@ -26,7 +26,7 @@ CHART_HEIGHT = 260
 POINT_SIZE = 64  # area in px²: ~9px diameter, above the 8px marker floor
 
 
-def _configure(chart: alt.TopLevelMixin) -> alt.TopLevelMixin:
+def configure_chart(chart: alt.TopLevelMixin) -> alt.TopLevelMixin:
     return (
         chart.configure(font=FONT, background=SURFACE)
         .configure_view(stroke=None)
@@ -116,7 +116,7 @@ def glucose_timeline(readings: list[GlucoseReading], settings: Settings) -> alt.
     chart = alt.layer(*layers).properties(
         height=CHART_HEIGHT, description="Leituras de glicemia ao longo do período, com a faixa-alvo de jejum sombreada."
     )
-    return _configure(chart)
+    return configure_chart(chart)
 
 
 def glucose_by_hour(readings: list[GlucoseReading], settings: Settings) -> alt.TopLevelMixin:
@@ -131,7 +131,7 @@ def glucose_by_hour(readings: list[GlucoseReading], settings: Settings) -> alt.T
     chart = alt.layer(*layers).properties(
         height=CHART_HEIGHT, description="Leituras de glicemia pela hora do dia em que foram feitas."
     )
-    return _configure(chart)
+    return configure_chart(chart)
 
 
 def context_mean_rows(means: list[ContextMean]) -> list[dict]:
@@ -165,4 +165,4 @@ def glucose_by_context(means: list[ContextMean]) -> alt.TopLevelMixin:
     chart = alt.layer(bars, labels, data=alt.Data(values=rows)).properties(
         height=alt.Step(32), description="Média de glicemia por contexto da medida."
     )
-    return _configure(chart)
+    return configure_chart(chart)

@@ -53,3 +53,11 @@ CLASSIFICATION_LABELS: dict[str, str] = {
 
 def format_date(value: date) -> str:
     return value.strftime("%d/%m/%Y")
+
+
+def format_signed(value: float, digits: int = 1) -> str:
+    """Signed pt-BR number with a true minus sign: +0,5 / −1,2 / 0."""
+    text = format_decimal(abs(value), digits)
+    if text == "0":
+        return "0"
+    return ("+" if value > 0 else "−") + text
