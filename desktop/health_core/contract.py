@@ -108,10 +108,17 @@ def validate_sync_payload(payload: Any) -> SyncFile:
     return sync_file
 
 
-def parse_sync_file(path: Path) -> SyncFile:
-    """Read and validate a sync file from disk. The whole file is rejected on any issue."""
+def parse_sync_bytes(data: bytes) -> SyncFile:
+    """Decode and validate sync file content (e.g. an upload). Rejected whole on any issue."""
     try:
-        payload = json.loads(path.read_text(encoding="utf-8"))
+        payload = json.loads(data.decode("utf-8"))
+    except UnicodeDecodeError as error:
+        raise ContractError([ContractIssue("$", "not UTF-8 text")]) from error
     except json.JSONDecodeError as error:
         raise ContractError([ContractIssue("$", f"not valid JSON: {error.msg} (line {error.lineno})")]) from error
     return validate_sync_payload(payload)
+
+
+def parse_sync_file(path: Path) -> SyncFile:
+    """Read and validate a sync file from disk. The whole file is rejected on any issue."""
+    return parse_sync_bytes(path.read_bytes())

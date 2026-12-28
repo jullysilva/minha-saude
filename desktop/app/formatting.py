@@ -1,0 +1,27 @@
+"""pt-BR display helpers shared by the Streamlit pages."""
+
+from __future__ import annotations
+
+from datetime import datetime
+
+METRIC_LABELS: dict[str, str] = {
+    "glucose": "Glicemia",
+    "weight": "Peso",
+    "steps": "Passos",
+    "heart_rate": "Frequência cardíaca",
+    "sleep": "Sono",
+    "spo2": "SpO2",
+    "stress": "Estresse",
+    "calories": "Calorias",
+}
+
+
+def format_local_datetime(iso_value: str | None) -> str:
+    """ISO timestamp (any offset) shown in the PC's local time, e.g. 28/12/2026 15:36."""
+    if not iso_value:
+        return "—"
+    return datetime.fromisoformat(iso_value).astimezone().strftime("%d/%m/%Y %H:%M")
+
+
+def plural(count: int, singular: str, plural_form: str) -> str:
+    return f"{count} {singular if count == 1 else plural_form}"
