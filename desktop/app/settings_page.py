@@ -33,8 +33,8 @@ def _glucose_input(column, label: str, value: float):
 
 
 def _render_form(connection, current: Settings, db_path) -> None:
-    with st.form("settings_form", border=True):
-        st.subheader("Faixas-alvo de glicemia (mg/dL)")
+    with st.form("settings_form", border=True, enter_to_submit=False):
+        st.header("Faixas-alvo de glicemia (mg/dL)", anchor=False)
         st.caption(
             "Usadas para destacar valores fora da faixa no painel. "
             "Os valores iniciais são referências comuns para quem não tem diabetes: ajuste com a orientação médica."
@@ -44,7 +44,7 @@ def _render_form(connection, current: Settings, db_path) -> None:
         fasting_max = _glucose_input(columns[1], "Jejum: máximo", current.fasting_max)
         post_meal_max = _glucose_input(columns[2], "Pós-refeição: máximo", current.post_meal_max)
 
-        st.subheader("Corpo")
+        st.header("Corpo", anchor=False)
         height = st.number_input(
             "Altura (cm)",
             min_value=0.0,
@@ -55,7 +55,7 @@ def _render_form(connection, current: Settings, db_path) -> None:
             help=f"Usada no IMC. Entre {HEIGHT_RANGE_CM[0]:g} e {HEIGHT_RANGE_CM[1]:g} cm.",
         )
 
-        st.subheader("Armazenamento")
+        st.header("Armazenamento", anchor=False)
         folder = st.text_input(
             "Pasta de backup",
             value=current.backup_dir or "",
@@ -112,7 +112,7 @@ def _render_backup(connection, settings: Settings, db_path) -> None:
 
 
 def render() -> None:
-    st.title("Configurações")
+    st.title("Configurações", anchor=False)
     db_path = resolve_db_path()
     connection = connect(db_path)
     try:
@@ -120,7 +120,7 @@ def render() -> None:
         _render_form(connection, settings, db_path)
         _render_bmi(connection, settings)
         st.divider()
-        st.subheader("Backup do banco")
+        st.header("Backup do banco", anchor=False)
         _render_backup(connection, settings, db_path)
     finally:
         connection.close()

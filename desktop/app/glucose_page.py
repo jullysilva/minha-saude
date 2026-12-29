@@ -40,7 +40,7 @@ def _render_tiles(summary: GlucoseSummary) -> None:
 
 
 def render() -> None:
-    st.title("Glicemia")
+    st.title("Glicemia", anchor=False)
     period = render_period_filter()
 
     connection = connect()
@@ -61,11 +61,11 @@ def render() -> None:
 
     _render_tiles(summarize_glucose(readings, settings))
 
-    st.subheader("Ao longo do tempo")
+    st.header("Ao longo do tempo", anchor=False)
     st.altair_chart(glucose_timeline(readings, settings), width="stretch", theme=None)
-    st.subheader("Por hora do dia")
+    st.header("Por hora do dia", anchor=False)
     st.altair_chart(glucose_by_hour(readings, settings), width="stretch", theme=None)
-    st.subheader("Média por contexto")
+    st.header("Média por contexto", anchor=False)
     st.altair_chart(glucose_by_context(means_by_context(readings, settings)), width="stretch", theme=None)
 
     with st.expander("Ver leituras em tabela"):

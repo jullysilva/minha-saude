@@ -9,7 +9,10 @@ maxUploadSize = 20
 
 [theme]
 base = "light"
-primaryColor = "#1f6feb"
+# Same accent as the PWA: 4.5:1 on white and on light tints.
+primaryColor = "#1a64d6"
+# Compact style: h1 28px, h2 20px, h3 18px (defaults are 44/32/28px).
+headingFontSizes = ["1.75rem", "1.25rem", "1.125rem", "1rem", "0.875rem", "0.75rem"]
 
 [client]
 # Hides the "Deploy" button: this app never leaves the PC.

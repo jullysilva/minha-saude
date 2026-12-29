@@ -42,7 +42,7 @@ def _render_tiles(summary: WeightSummary, settings: Settings) -> None:
 
 
 def render() -> None:
-    st.title("Peso")
+    st.title("Peso", anchor=False)
     period = render_period_filter()
 
     connection = connect()
@@ -60,7 +60,7 @@ def render() -> None:
 
     averages = moving_average(readings, period)
     _render_tiles(summarize_weight(readings, period), settings)
-    st.subheader("Evolução")
+    st.header("Evolução", anchor=False)
     st.altair_chart(weight_chart(current, averages), width="stretch", theme=None)
 
     with st.expander("Ver pesagens em tabela"):

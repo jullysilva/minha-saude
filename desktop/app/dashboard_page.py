@@ -40,7 +40,7 @@ def _render_glucose_card(connection, period: Period, settings: Settings) -> None
     import navigation
 
     with st.container(border=True):
-        st.subheader("Glicemia")
+        st.header("Glicemia", anchor=False)
         summary = summarize_glucose(load_glucose(connection, period), settings)
         if summary.count == 0:
             st.caption("Nenhuma glicemia neste período.")
@@ -59,7 +59,7 @@ def _render_weight_card(connection, period: Period) -> None:
     import navigation
 
     with st.container(border=True):
-        st.subheader("Peso")
+        st.header("Peso", anchor=False)
         readings = load_weight(connection, period)
         current = in_period(readings, period)
         if not current:
@@ -75,7 +75,7 @@ def _render_weight_card(connection, period: Period) -> None:
 
 
 def render() -> None:
-    st.title("Painel")
+    st.title("Painel", anchor=False)
     period = render_period_filter()
 
     connection = connect()
