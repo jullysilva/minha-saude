@@ -1,4 +1,5 @@
 import type { HealthDatabase } from '../../db/database';
+import { ui } from '../../ui/classes';
 import { daysBetween } from '../../domain/time';
 import { type DeliveryPlatform, deliverFile, pickDeliveryMethod, toJsonFile } from '../../sync/deliver';
 import { buildSyncFile, getLastExportAt, isExportOverdue, markExported, syncFileName } from '../../sync/export';
@@ -11,19 +12,19 @@ export interface ExportScreenDeps {
 
 // Static markup only: no user data is interpolated.
 const TEMPLATE = `
-  <h1>Exportar</h1>
-  <p class="muted">Gera um arquivo com todos os registros para importar no PC.</p>
-  <dl class="summary">
-    <div><dt>Registros ativos</dt><dd data-active-count></dd></div>
-    <div><dt>Exclusões a enviar</dt><dd data-deleted-count></dd></div>
-    <div><dt>Última exportação</dt><dd data-last-export></dd></div>
+  <h1 class="${ui.title}">Exportar</h1>
+  <p class="${ui.muted}">Gera um arquivo com todos os registros para importar no PC.</p>
+  <dl class="${ui.card} my-3 grid gap-2 p-3 [&_dt]:text-muted [&_dd]:text-right [&_dd]:font-semibold">
+    <div class="flex justify-between gap-3"><dt>Registros ativos</dt><dd data-active-count></dd></div>
+    <div class="flex justify-between gap-3"><dt>Exclusões a enviar</dt><dd data-deleted-count></dd></div>
+    <div class="flex justify-between gap-3"><dt>Última exportação</dt><dd data-last-export></dd></div>
   </dl>
-  <p class="banner" data-overdue hidden>Faz tempo que você não exporta. Exporte para não perder registros.</p>
-  <p class="muted" data-empty hidden>Ainda não há registros para exportar.</p>
-  <button type="button" class="primary" data-export-button></button>
-  <p class="hint">O arquivo contém seus dados de saúde. Envie só para um destino seu, como o seu e-mail ou o seu Drive.</p>
-  <div class="errors" role="alert" data-errors></div>
-  <p class="status" role="status" data-status></p>
+  <p class="${ui.banner}" data-overdue hidden>Faz tempo que você não exporta. Exporte para não perder registros.</p>
+  <p class="${ui.muted}" data-empty hidden>Ainda não há registros para exportar.</p>
+  <button type="button" class="${ui.buttonPrimary}" data-export-button></button>
+  <p class="${ui.hint}">O arquivo contém seus dados de saúde. Envie só para um destino seu, como o seu e-mail ou o seu Drive.</p>
+  <div class="${ui.errors}" role="alert" data-errors></div>
+  <p class="${ui.status}" role="status" data-status></p>
 `;
 
 const dateFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
