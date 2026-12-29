@@ -23,7 +23,7 @@ const TEMPLATE = `
     <div>
       <label for="edit-value" class="${ui.fieldLabel}">Valor</label>
       <div class="${ui.valueWrapper}">
-        <input id="edit-value" type="text" inputmode="decimal" autocomplete="off" aria-describedby="edit-unit" class="${ui.input} ${ui.valueInput}" />
+        <input id="edit-value" type="text" inputmode="decimal" autocomplete="off" aria-describedby="edit-unit" class="${ui.fieldBase} ${ui.valueInput}" />
         <span id="edit-unit" class="${ui.valueUnit}"></span>
       </div>
     </div>
@@ -33,11 +33,11 @@ const TEMPLATE = `
     </fieldset>
     <div>
       <label for="edit-taken-at" class="${ui.fieldLabel}">Quando</label>
-      <input id="edit-taken-at" type="datetime-local" class="${ui.input}" />
+      <input id="edit-taken-at" type="datetime-local" class="${ui.fieldBase} ${ui.fieldText}" />
     </div>
     <div>
       <label for="edit-note" class="${ui.fieldLabel}">Observação</label>
-      <textarea id="edit-note" rows="2" maxlength="500" class="${ui.input}"></textarea>
+      <textarea id="edit-note" rows="2" maxlength="500" class="${ui.fieldBase} ${ui.fieldText}"></textarea>
     </div>
     <div class="${ui.errors}" role="alert" data-errors></div>
     <div class="flex gap-2">
@@ -111,20 +111,38 @@ export function openEditDialog(measurement: Measurement, deps: EditDialogDeps): 
     });
     $<HTMLButtonElement>('[data-cancel]').addEventListener('click', () => finish('cancelled'));
 
+    // Blocks double taps: a second save or delete while one is pending would repeat it.
+    const actionButtons = [deleteButton, $<HTMLButtonElement>('[data-save]')];
+    let busy = false;
+    const run = async (action: () => Promise<void>) => {
+      if (busy) return;
+      busy = true;
+      actionButtons.forEach((button) => (button.disabled = true));
+      try {
+        await action();
+      } finally {
+        busy = false;
+        actionButtons.forEach((button) => (button.disabled = false));
+      }
+    };
+
     let confirmingDelete = false;
     deleteButton.addEventListener('click', async () => {
+      if (busy) return;
       if (!confirmingDelete) {
         confirmingDelete = true;
         deleteButton.textContent = 'Confirmar exclusão';
         deleteButton.focus();
         return;
       }
-      try {
-        await deps.repository.remove(measurement.id);
-        finish('deleted');
-      } catch {
-        showErrors(['Não foi possível excluir. Tente de novo.']);
-      }
+      await run(async () => {
+        try {
+          await deps.repository.remove(measurement.id);
+          finish('deleted');
+        } catch {
+          showErrors(['Não foi possível excluir. Tente de novo.']);
+        }
+      });
     });
 
     form.addEventListener('submit', async (event) => {
@@ -140,12 +158,14 @@ export function openEditDialog(measurement: Measurement, deps: EditDialogDeps): 
         showErrors(errors);
         return;
       }
-      try {
-        await deps.repository.update(measurement.id, changes);
-        finish('saved');
-      } catch (error) {
-        showErrors(error instanceof EntryValidationError ? error.errors : ['Não foi possível salvar. Tente de novo.']);
-      }
+      await run(async () => {
+        try {
+          await deps.repository.update(measurement.id, changes);
+          finish('saved');
+        } catch (error) {
+          showErrors(error instanceof EntryValidationError ? error.errors : ['Não foi possível salvar. Tente de novo.']);
+        }
+      });
     });
 
     openModal(dialog);

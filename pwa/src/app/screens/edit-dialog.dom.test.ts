@@ -105,6 +105,36 @@ describe('openEditDialog', () => {
     expect((await db.measurements.get(glucose.id))?.deletedAt).toBeDefined();
   });
 
+  it('saves once when Salvar is tapped twice quickly', async () => {
+    const update = vi.spyOn(repository, 'update');
+    open();
+    submit();
+    expect($<HTMLButtonElement>('[data-save]').disabled).toBe(true);
+    submit();
+    expect(await outcome).toBe('saved');
+    expect(update).toHaveBeenCalledTimes(1);
+  });
+
+  it('deletes once when the confirmation is tapped twice quickly', async () => {
+    const remove = vi.spyOn(repository, 'remove');
+    open();
+    const deleteButton = $<HTMLButtonElement>('[data-delete]');
+    deleteButton.click();
+    deleteButton.click();
+    deleteButton.click();
+    expect(await outcome).toBe('deleted');
+    expect(remove).toHaveBeenCalledTimes(1);
+  });
+
+  it('re-enables the buttons after a failed save', async () => {
+    vi.spyOn(repository, 'update').mockRejectedValueOnce(new Error('quota'));
+    open();
+    submit();
+    await vi.waitFor(() => expect(errorsText()).toBe('Não foi possível salvar. Tente de novo.'));
+    expect($<HTMLButtonElement>('[data-save]').disabled).toBe(false);
+    expect($<HTMLButtonElement>('[data-delete]').disabled).toBe(false);
+  });
+
   it('reports a failed deletion', async () => {
     vi.spyOn(repository, 'remove').mockRejectedValueOnce(new Error('quota'));
     open();

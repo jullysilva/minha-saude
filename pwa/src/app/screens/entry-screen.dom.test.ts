@@ -130,6 +130,28 @@ describe('saving', () => {
     await submit();
     expect((await db.measurements.toArray())[0]?.startAt).toBe('2026-12-28T13:10:00-03:00');
   });
+
+  it('saves once when Salvar is tapped twice quickly', async () => {
+    await render();
+    valueInput().value = '98';
+    const button = $<HTMLButtonElement>('button[type="submit"]');
+    $<HTMLFormElement>('form').dispatchEvent(new Event('submit', { cancelable: true }));
+    expect(button.disabled).toBe(true);
+    $<HTMLFormElement>('form').dispatchEvent(new Event('submit', { cancelable: true }));
+    await vi.waitFor(() => expect(statusText()).toBeTruthy());
+
+    expect(await db.measurements.count()).toBe(1);
+    expect(button.disabled).toBe(false);
+  });
+
+  it('re-enables Salvar after a failed save', async () => {
+    await render();
+    vi.spyOn(deps.repository, 'create').mockRejectedValueOnce(new Error('quota'));
+    valueInput().value = '98';
+    await submit();
+    expect(errorsText()).toBe('Não foi possível salvar. Tente de novo.');
+    expect($<HTMLButtonElement>('button[type="submit"]').disabled).toBe(false);
+  });
 });
 
 describe('validation', () => {

@@ -42,7 +42,7 @@ const TEMPLATE = `
       <label for="entry-value" class="${ui.fieldLabel}">Valor</label>
       <div class="${ui.valueWrapper}">
         <input id="entry-value" name="value" type="text" inputmode="decimal" autocomplete="off"
-               enterkeyhint="done" aria-describedby="entry-unit" required class="${ui.input} ${ui.valueInput}" />
+               enterkeyhint="done" aria-describedby="entry-unit" required class="${ui.fieldBase} ${ui.valueInput}" />
         <span id="entry-unit" class="${ui.valueUnit}"></span>
       </div>
     </div>
@@ -56,12 +56,12 @@ const TEMPLATE = `
 
     <div>
       <label for="entry-taken-at" class="${ui.fieldLabel}">Quando</label>
-      <input id="entry-taken-at" name="takenAt" type="datetime-local" required class="${ui.input}" />
+      <input id="entry-taken-at" name="takenAt" type="datetime-local" required class="${ui.fieldBase} ${ui.fieldText}" />
     </div>
 
     <details class="${ui.disclosure}">
       <summary class="${ui.disclosureSummary}">Observação</summary>
-      <textarea id="entry-note" name="note" rows="2" maxlength="500" aria-label="Observação" class="${ui.input}"></textarea>
+      <textarea id="entry-note" name="note" rows="2" maxlength="500" aria-label="Observação" class="${ui.fieldBase} ${ui.fieldText}"></textarea>
     </details>
 
     <div class="${ui.errors}" role="alert" data-errors></div>
@@ -139,8 +139,14 @@ export async function renderEntryScreen(container: HTMLElement, deps: EntryScree
     valueInput.focus();
   });
 
+  const saveButton = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+  // A second tap while the first save is pending would read the not-yet-reset form
+  // and store a duplicate; the flag is the guarantee, disabled is the visible cue.
+  let saving = false;
+
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (saving) return;
     status.textContent = '';
     const type = selectedType();
     const takenAt = fromDateTimeLocalValue(takenAtInput.value);
@@ -157,6 +163,8 @@ export async function renderEntryScreen(container: HTMLElement, deps: EntryScree
       return;
     }
 
+    saving = true;
+    saveButton.disabled = true;
     try {
       const saved = await deps.repository.create({ ...draft, takenAt });
       const label = ENTRY_TYPE_LABELS[type].toLowerCase();
@@ -165,6 +173,9 @@ export async function renderEntryScreen(container: HTMLElement, deps: EntryScree
       await refreshExportBanner();
     } catch (error) {
       showErrors(error instanceof EntryValidationError ? error.errors : ['Não foi possível salvar. Tente de novo.']);
+    } finally {
+      saving = false;
+      saveButton.disabled = false;
     }
   });
 
