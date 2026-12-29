@@ -129,4 +129,32 @@ describe('listRecent', () => {
     expect(ids).toEqual([newer.id, older.id]);
     expect(ids).not.toContain(old.id);
   });
+
+  // Readings typed in the same minute share startAt; ids are random UUIDs, so ties
+  // must not fall back to id order or the list reshuffles between sessions.
+  it('breaks a startAt tie by the latest save, then by id', async () => {
+    const base = await repository.create({ type: 'weight', value: 72, takenAt: NOW });
+    await db.measurements.clear();
+    const at = (id: string, updatedAt: string) => ({ ...base, id, updatedAt });
+    await db.measurements.bulkPut([
+      at('a-saved-first', '2026-12-28T09:00:05-03:00'),
+      at('b-saved-last', '2026-12-28T09:00:40-03:00'),
+      at('c-saved-second', '2026-12-28T09:00:20-03:00'),
+      at('d-same-save', '2026-12-28T09:00:20-03:00'),
+    ]);
+
+    const ids = (await repository.listRecent(30)).map((m) => m.id);
+    expect(ids).toEqual(['b-saved-last', 'c-saved-second', 'd-same-save', 'a-saved-first']);
+  });
+
+  it('compares save instants, not strings with different offsets', async () => {
+    const base = await repository.create({ type: 'weight', value: 72, takenAt: NOW });
+    await db.measurements.clear();
+    await db.measurements.bulkPut([
+      // 12:00:30Z and 12:00:10Z: as strings the first sorts lower, as instants it is later.
+      { ...base, id: 'later', updatedAt: '2026-12-28T09:00:30-03:00' },
+      { ...base, id: 'earlier', updatedAt: '2026-12-28T12:00:10+00:00' },
+    ]);
+    expect((await repository.listRecent(30)).map((m) => m.id)).toEqual(['later', 'earlier']);
+  });
 });

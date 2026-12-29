@@ -84,13 +84,22 @@ export class MeasurementsRepository {
     await this.db.measurements.put({ ...current, deletedAt: stamp, updatedAt: stamp });
   }
 
-  /** Active (not deleted) records taken in the last `days` days, newest first. */
+  /**
+   * Active (not deleted) records taken in the last `days` days, newest first.
+   * Same-minute readings tie on startAt: the latest saved comes first, then id, so
+   * the order never depends on the random ids. Timestamps compare as instants.
+   */
   async listRecent(days: number): Promise<Measurement[]> {
     const since = this.now().getTime() - days * DAY_MS;
     const all = await this.db.measurements.toArray();
     return all
       .filter((m) => !m.deletedAt && Date.parse(m.startAt) >= since)
-      .sort((a, b) => Date.parse(b.startAt) - Date.parse(a.startAt));
+      .sort(
+        (a, b) =>
+          Date.parse(b.startAt) - Date.parse(a.startAt) ||
+          Date.parse(b.updatedAt) - Date.parse(a.updatedAt) ||
+          (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
+      );
   }
 
   private async getActive(id: string): Promise<Measurement> {
