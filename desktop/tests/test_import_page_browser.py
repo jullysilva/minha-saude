@@ -1,65 +1,13 @@
 """Browser test of the import page: real Streamlit server, real file upload.
 
-Runs Streamlit on a free port with a temporary database, so it never touches
-~/.minha-saude. Requires `uv run playwright install chromium` once.
+The `server` fixture lives in conftest.py. Requires `uv run playwright install chromium` once.
 """
 
 import json
-import os
 import re
-import socket
-import subprocess
-import sys
-import time
-import urllib.request
 from pathlib import Path
 
-import pytest
 from playwright.sync_api import Page, expect
-
-from health_core.database import DB_PATH_ENV
-
-DESKTOP_DIR = Path(__file__).resolve().parents[1]
-
-
-def _free_port() -> int:
-    with socket.socket() as sock:
-        sock.bind(("localhost", 0))
-        return sock.getsockname()[1]
-
-
-def _wait_until_up(url: str, process: subprocess.Popen, timeout: float = 30) -> None:
-    deadline = time.monotonic() + timeout
-    while time.monotonic() < deadline:
-        if process.poll() is not None:
-            raise RuntimeError("Streamlit exited early")
-        try:
-            with urllib.request.urlopen(f"{url}/_stcore/health", timeout=1):
-                return
-        except OSError:
-            time.sleep(0.3)
-    raise TimeoutError("Streamlit did not start")
-
-
-@pytest.fixture(scope="module")
-def server(tmp_path_factory):
-    port = _free_port()
-    db_path = tmp_path_factory.mktemp("browser") / "browser.sqlite3"
-    env = {**os.environ, DB_PATH_ENV: str(db_path)}
-    process = subprocess.Popen(
-        [sys.executable, "-m", "streamlit", "run", "app/main.py", "--server.port", str(port)],
-        cwd=DESKTOP_DIR,
-        env=env,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-    )
-    url = f"http://localhost:{port}"
-    try:
-        _wait_until_up(url, process)
-        yield url
-    finally:
-        process.terminate()
-        process.wait(timeout=10)
 
 
 def _metric(page: Page, label: str):

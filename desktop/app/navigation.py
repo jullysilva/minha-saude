@@ -9,7 +9,7 @@ from import_page import render as render_import
 from settings_page import render as render_settings
 from weight_page import render as render_weight
 
-DASHBOARD = st.Page(render_dashboard, title="Painel", icon=":material/dashboard:", url_path="painel", default=True)
+DASHBOARD = st.Page(render_dashboard, title="Painel", icon=":material/dashboard:", default=True)
 GLUCOSE = st.Page(render_glucose, title="Glicemia", icon=":material/water_drop:", url_path="glicemia")
 WEIGHT = st.Page(render_weight, title="Peso", icon=":material/monitor_weight:", url_path="peso")
 IMPORT = st.Page(render_import, title="Importar", icon=":material/upload_file:", url_path="importar")

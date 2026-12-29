@@ -60,7 +60,7 @@ def _render_summary(connection) -> None:
 
 
 def _render_history(connection) -> None:
-    st.subheader("Importações anteriores")
+    st.header("Importações anteriores", anchor=False)
     history = import_history(connection)
     if not history:
         st.caption("Nenhuma importação ainda.")
@@ -83,7 +83,7 @@ def _render_history(connection) -> None:
 
 
 def render() -> None:
-    st.title("Importar dados")
+    st.title("Importar dados", anchor=False)
     st.caption(
         "Envie os arquivos exportados pelo celular. Pode reenviar o mesmo arquivo: "
         "nada é duplicado, e edições ou exclusões mais novas substituem as antigas."
